@@ -1,0 +1,88 @@
+--┌──────────────────────────┐
+--│    MADE BY PAIBAMB00     │
+--└──────────────────────────┘
+--2025/09/24
+
+--네번째 인자인 event는 플레이어가 감지범위 파트에 닿았을 때 를 이벤트로 넣는다.
+--세번째 인자인 islooking는 불린값이다 - 호출할 로컬스크립트에서 변수로 지정한다.
+--5,6,7번째 이후로 악세사리를 넣을 수 있다. 악세사리의 핸들 말고
+--악세서리 객체를 넣어야함.
+--더 많은 악세서리 개체를 넣으려면 코드 수정이 필요함
+
+local SeeChar = {}
+
+function SeeChar:NpcSeePlayerCharacterHead(PlrHead, NpcHead, islooking, event
+	,Hat1,Hat2,Hat3
+)
+	local RCS = game:GetService("ReplicatedStorage")
+	local RunService = game:GetService("RunService")
+
+	event.OnClientEvent:Connect(function(got)
+		if got == 'TouchStart' then
+			islooking = true
+		elseif got == 'TouchEnd' then
+			islooking = false
+		end
+	end)
+	
+	local Hat1Handle = nil
+	local Hat2Handle = nil
+	local Hat3Handle =	 nil
+	
+	local Hat1HandleOriginCF = nil
+	local Hat2HandleOriginCF = nil
+	local Hat3HandleOriginCF = nil
+	local NpcHeadOriginCF = NpcHead.CFrame
+	
+	if Hat1 then
+		Hat1Handle = Hat1:WaitForChild("Handle",5)
+		Hat1HandleOriginCF = Hat1Handle.CFrame
+	end
+	
+	if Hat2 then
+		Hat2Handle = Hat2:WaitForChild("Handle",5)
+		Hat2HandleOriginCF = Hat2Handle.CFrame
+	end
+	
+	if Hat3 then
+		Hat3Handle = Hat3:WaitForChild("Handle",5)
+		Hat3HandleOriginCF = Hat3Handle.CFrame
+	end
+	
+	RunService.RenderStepped:Connect(function()
+		if islooking == true then
+			local NpcWatchingPlrHead = CFrame.lookAt(NpcHead.Position, PlrHead.Position)
+			local Hat1watchingPlrHead = nil
+			local Hat2watchingPlrHead = nil
+			local Hat3watchingPlrHead = nil
+			
+			if Hat1 and Hat1.Handle then
+				Hat1watchingPlrHead = CFrame.lookAt(Hat1Handle.Position, PlrHead.Position)
+				Hat1Handle.CFrame = Hat1Handle.CFrame:Lerp(Hat1watchingPlrHead, 0.35)
+			end
+			if 	Hat2 and	Hat2.Handle then
+				Hat2watchingPlrHead = CFrame.lookAt(Hat2Handle.Position, PlrHead.Position)
+				Hat2Handle.CFrame = Hat2Handle.CFrame:Lerp(Hat2watchingPlrHead, 0.35)
+			end
+			if Hat3 and Hat3.Handle then
+				Hat3watchingPlrHead = CFrame.lookAt(Hat3Handle.Position, PlrHead.Position)
+				Hat3Handle.CFrame = Hat3Handle.CFrame:Lerp(Hat3watchingPlrHead, 0.35)
+			end
+			
+			NpcHead.CFrame = NpcHead.CFrame:Lerp(NpcWatchingPlrHead, 0.35)
+		else
+			if Hat1 and Hat1Handle then
+				Hat1Handle.CFrame = Hat1Handle.CFrame:lerp(Hat1HandleOriginCF, 0.25)
+			end
+			if Hat2 and Hat2Handle then
+				Hat2Handle.CFrame = Hat2Handle.CFrame:lerp(Hat2HandleOriginCF, 0.25)
+			end
+			if Hat3 and Hat3Handle then
+				Hat3Handle.CFrame = Hat3Handle.CFrame:lerp(Hat3HandleOriginCF, 0.25)
+			end
+			NpcHead.CFrame = NpcHead.CFrame:Lerp(NpcHeadOriginCF, 0.25)
+		end
+	end)
+end
+	
+return SeeChars
